@@ -149,8 +149,23 @@ func TestVSCodeCommandWrapsCmd(t *testing.T) {
 	}
 }
 
+// isolateEditorDiscovery 把 PATH / App Paths 发现换成空实现：这些用例测的是
+// 安装根目录候选，不能受宿主机已安装的编辑器影响（Windows 上尤其明显）。
+func isolateEditorDiscovery(t *testing.T) {
+	t.Helper()
+	dirs, appPath := pathDirsForEditor, appPathExeForEditor
+	pathDirsForEditor = func() []string { return nil }
+	appPathExeForEditor = func(string) string { return "" }
+	t.Cleanup(func() {
+		pathDirsForEditor, appPathExeForEditor = dirs, appPath
+	})
+}
+
 func TestEditorCommandsNotFound(t *testing.T) {
+	isolateEditorDiscovery(t)
 	t.Setenv("LOCALAPPDATA", t.TempDir()) // 空目录：无 Zed.exe / code.cmd
+	t.Setenv("ProgramFiles", t.TempDir())
+	t.Setenv("ProgramFiles(x86)", t.TempDir())
 	if c := ZedCommand(); c != nil {
 		t.Errorf("未装 Zed 应 nil：%+v", c)
 	}
@@ -205,6 +220,7 @@ func TestEditorCommandFindsSystemInstall(t *testing.T) {
 }
 
 func TestVSCodeCommandFallsBackToCodeExe(t *testing.T) {
+	isolateEditorDiscovery(t)
 	lad, pf := t.TempDir(), t.TempDir()
 	t.Setenv("LOCALAPPDATA", lad)
 	t.Setenv("ProgramFiles", pf)

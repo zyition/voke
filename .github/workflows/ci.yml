@@ -90,3 +90,21 @@ jobs:
           name: voke-windows-amd64
           path: voke.exe
           if-no-files-found: error
+
+  # Windows 原生测试：env_windows_test.go 这类平台行为只能在 Windows 上执行；
+  # 上面的 test job 在 ubuntu 上负责 -race 与全平台交叉 vet/build，两者互补。
+  # 不跑 -race：Windows 的 race 需要 cgo + C 工具链，这里只做原生功能测试。
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: go test
+        run: go test -count=1 -shuffle=on ./...

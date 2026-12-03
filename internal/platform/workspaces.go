@@ -303,16 +303,23 @@ var vscodeExeCandidates = [][]string{
 	{"Microsoft VS Code - Insiders", "Code - Insiders.exe"},
 }
 
+// pathDirsForEditor / appPathExeForEditor 是可替换的发现后端：单测注入“空 PATH /
+// 空 App Paths”，否则在真机已装 Zed / VS Code 时，“未安装”用例会命中宿主机环境。
+var (
+	pathDirsForEditor   = pathDirs
+	appPathExeForEditor = appPathExe
+)
+
 // ZedCommand：Zed CLI 绝对路径命令；没装返回 nil。
 // 顺序：常见安装根目录 → PATH（注册表当前值）→ App Paths。
 func ZedCommand() *EditorCmd {
 	if exe := firstExistingInRoots(installRoots(), zedExeCandidates); exe != "" {
 		return &EditorCmd{Exe: exe}
 	}
-	if exe := findExecutableInDirs(pathDirs(), "Zed.exe", "zed.exe"); exe != "" {
+	if exe := findExecutableInDirs(pathDirsForEditor(), "Zed.exe", "zed.exe"); exe != "" {
 		return &EditorCmd{Exe: exe}
 	}
-	if exe := appPathExe("zed.exe"); exe != "" {
+	if exe := appPathExeForEditor("zed.exe"); exe != "" {
 		return &EditorCmd{Exe: exe}
 	}
 	return nil
@@ -326,16 +333,16 @@ func VSCodeCommand() *EditorCmd {
 	if cli := firstExistingInRoots(roots, vscodeCliCandidates); cli != "" {
 		return cmdWrapper(cli)
 	}
-	if cli := findExecutableInDirs(pathDirs(), "code.cmd", "code-insiders.cmd"); cli != "" {
+	if cli := findExecutableInDirs(pathDirsForEditor(), "code.cmd", "code-insiders.cmd"); cli != "" {
 		return cmdWrapper(cli)
 	}
 	if exe := firstExistingInRoots(roots, vscodeExeCandidates); exe != "" {
 		return &EditorCmd{Exe: exe}
 	}
-	if exe := findExecutableInDirs(pathDirs(), "Code.exe", "Code - Insiders.exe"); exe != "" {
+	if exe := findExecutableInDirs(pathDirsForEditor(), "Code.exe", "Code - Insiders.exe"); exe != "" {
 		return &EditorCmd{Exe: exe}
 	}
-	if exe := appPathExe("Code.exe"); exe != "" {
+	if exe := appPathExeForEditor("Code.exe"); exe != "" {
 		return &EditorCmd{Exe: exe}
 	}
 	return nil

@@ -34,7 +34,7 @@ func TestAboutHelpers(t *testing.T) {
 	if v := aboutVersion(); v == "" {
 		t.Error("aboutVersion 不应为空串")
 	}
-	t.Setenv(configPathEnv, filepath.Join(string(filepath.Separator), "tmp", "voke", "config.toml"))
+	t.Setenv(configPathEnv, filepath.Join(t.TempDir(), "config.toml"))
 	if got := aboutConfigPath(); !filepath.IsAbs(got) {
 		t.Errorf("设了绝对 env 应原样显示绝对路径，实得 %q", got)
 	}

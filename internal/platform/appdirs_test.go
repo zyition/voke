@@ -53,10 +53,12 @@ func isSameFile(f *os.File, w io.Writer) bool {
 // TestDataDirUsesAppData 验 Windows 口径：APPDATA 存在时数据目录就是
 // %APPDATA%\voke\，绝对路径（与生产共用；配置/频率为同格式 TOML，可互相读取）。
 func TestDataDirUsesAppData(t *testing.T) {
-	root := filepath.FromSlash("/fake-appdata-roaming")
+	// 用 TempDir 构造绝对路径：手写 "/fake-appdata-roaming" 在 Windows 上不是
+	// 绝对路径（无盘符），会把 DataDir 的“必须绝对”断言变成平台误报。
+	root := filepath.Join(t.TempDir(), "fake-appdata-roaming")
 	t.Setenv("APPDATA", root)
 
-	want := filepath.FromSlash("/fake-appdata-roaming/voke")
+	want := filepath.Join(root, "voke")
 	if got := DataDir(); got != want {
 		t.Errorf("DataDir() = %q，期望 %q", got, want)
 	}
