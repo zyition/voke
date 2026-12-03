@@ -6,9 +6,15 @@
 
 ## [0.9.5] - 2026-12-03
 
+### Bug Fixes
+
+- Refresh subprocess environment before launch
+
 ### Tests
 
+- Run the suite on Windows in CI
 - Expect the platform system language
+
 ## [0.9.3] - 2026-11-27
 
 ### Features
