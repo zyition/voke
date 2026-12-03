@@ -79,7 +79,12 @@ func InstalledApps() ([]mygo.InstalledApp, error) {
 // 入参映射与原 apps.go 的 launchApp 逐字相同；空 Path 不在本层预检——mygo 自己
 // 返回「the app has no path」错误（modules.go:126-128），调用方据此保留面板
 // （启动失败不清空、不隐藏，E-1 行为在 execLaunch 里守）。
+//
+// 启动前先刷新本进程环境块（见 env_windows.go）：mygo 的 OpenApplication 是
+// ShellExecuteW，没有环境块参数，子进程继承的正是调用方（voke）自身环境。刷新
+// 后 Shell 拉起的 Win32 应用 / .lnk 目标都能看到登录后的新 PATH。
 func LaunchApp(app appsmodel.AppEntry) error {
+	refreshProcessEnv()
 	return mygo.Shell.LaunchApp(mygo.InstalledApp{Name: app.Name, Path: app.Path, ID: app.ID})
 }
 

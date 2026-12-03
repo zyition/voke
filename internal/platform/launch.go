@@ -14,10 +14,15 @@ import (
 
 // Launch 以 exe + args 启动一个进程（fire-and-forget：成功返回即不等其退出）。
 // exe 为空视为无操作（配置/数据缺失时的兜底，不 panic）。
+//
+// 启动前先刷新本进程环境块（见 env_windows.go）：常驻的 voke 不刷新自身的话，
+// 登录后改过的 PATH / 环境变量不会进入子进程。os/exec 未显式设置 Env 时在 Start
+// 取 os.Environ()，所以刷新后再 Start 即可让子进程继承新值。
 func Launch(exe string, args []string, noConsole bool) error {
 	if exe == "" {
 		return nil
 	}
+	refreshProcessEnv()
 	cmd := exec.Command(exe, args...)
 	cmd.SysProcAttr = noConsoleAttr(noConsole)
 	if err := cmd.Start(); err != nil {
