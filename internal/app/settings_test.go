@@ -13,6 +13,7 @@ import (
 	"voke/internal/logic/appcfg"
 	"voke/internal/logic/config"
 	"voke/internal/logic/engine"
+	"voke/internal/platform"
 )
 
 // TestAboutVersionInjected 验证发布流水线 -ldflags -X 注入的版本优先于
@@ -224,9 +225,9 @@ func TestResolveLanguage(t *testing.T) {
 	if got := resolveLanguage(appcfg.LanguageEnglish); got != i18n.English {
 		t.Errorf("en 应解析成英文，实得 %q", got)
 	}
-	if got := resolveLanguage(appcfg.LanguageSystem); got != i18n.Chinese {
-		// 非 Windows 的 SystemLanguage 占位恒为中文。
-		t.Errorf("非 Windows 下 system 应回落中文，实得 %q", got)
+	// system 交给平台：非 Windows 占位恒中文，Windows 取界面语言（CI runner 是英文）。
+	if got, want := resolveLanguage(appcfg.LanguageSystem), platform.SystemLanguage(); got != want {
+		t.Errorf("system 应跟随平台语言 %q，实得 %q", want, got)
 	}
 }
 
