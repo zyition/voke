@@ -4,6 +4,11 @@
 > (grouping rules in `cliff.toml`, release process in `AGENTS.md`). Do not edit manually.
 > Entries up to v0.6.0 are kept in Chinese; later entries are English, optionally bilingual.
 
+## [0.9.5] - 2026-12-03
+
+### Tests
+
+- Expect the platform system language
 ## [0.9.3] - 2026-11-27
 
 ### Features
